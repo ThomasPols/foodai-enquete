@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AI in Foodservice — Gen Z Onderzoek</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Syne:wght@700;800&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --red: #FE3C72;
+  --orange: #FF6034;
+  --green: #2ECC71;
+  --teal: #00B4D8;
+  --dark: #1a1a2e;
+  --mid: #424242;
+  --light: #9e9e9e;
+  --bg: #F0F2F5;
+  --white: #ffffff;
+  --card-shadow: 0 20px 60px rgba(0,0,0,0.14);
+  --grad: linear-gradient(135deg, #FE3C72, #FF6034);
+}
+
+html, body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+  overflow: hidden;
+  touch-action: none;
+}
+
+/* ── SCREENS ── */
+.screen { display: none; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; min-height: -webkit-fill-available; padding: 24px 20px; }
+.screen.active { display: flex; }
+
+/* ── HEADER (shared) ── */
+.top-bar {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: 56px; background: var(--white);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.07); z-index: 100;
+}
+.logo { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800; }
+.logo span { color: var(--red); }
+
+/* ── PROGRESS ── */
+.progress-wrap { position: fixed; top: 56px; left: 0; right: 0; height: 3px; background: #e0e0e0; z-index: 99; }
+.progress-fill { height: 100%; background: var(--grad); transition: width 0.4s ease; border-radius: 0 2px 2px 0; }
+.progress-label { position: fixed; top: 66px; right: 16px; font-size: 11px; font-weight: 700; color: var(--light); letter-spacing: 1px; z-index: 99; }
+.phase-label { position: fixed; top: 66px; left: 16px; font-size: 11px; font-weight: 700; color: var(--red); letter-spacing: 1px; z-index: 99; text-transform: uppercase; }
+
+/* ── WELCOME SCREEN ── */
+#welcome { background: var(--dark); color: white; text-align: center; }
+.welcome-emoji { font-size: 72px; margin-bottom: 24px; animation: float 3s ease-in-out infinite; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+.welcome-title { font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800; line-height: 1.1; margin-bottom: 12px; }
+.welcome-title em { color: var(--red); font-style: normal; }
+.welcome-sub { font-size: 15px; color: rgba(255,255,255,0.65); margin-bottom: 36px; line-height: 1.6; max-width: 340px; }
+.welcome-steps { display: flex; flex-direction: column; gap: 10px; margin-bottom: 36px; max-width: 320px; width: 100%; }
+.step-pill { display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.08); border-radius: 12px; padding: 12px 16px; text-align: left; }
+.step-num { background: var(--grad); color: white; font-weight: 800; font-size: 13px; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.step-text { font-size: 14px; color: rgba(255,255,255,0.85); }
+.time-badge { background: rgba(255,255,255,0.12); border-radius: 20px; padding: 8px 18px; font-size: 13px; color: rgba(255,255,255,0.7); margin-bottom: 28px; }
+
+/* ── DEMO SCREEN ── */
+#demo { padding-top: 80px; }
+.demo-box { background: white; border-radius: 20px; padding: 28px 24px; max-width: 380px; width: 100%; text-align: center; box-shadow: var(--card-shadow); }
+.demo-title { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: var(--dark); margin-bottom: 8px; }
+.demo-sub { font-size: 14px; color: var(--light); margin-bottom: 28px; }
+.demo-card-mini { background: linear-gradient(160deg,#667eea,#764ba2); border-radius: 16px; padding: 28px 20px; margin-bottom: 24px; position: relative; overflow: hidden; }
+.demo-card-mini::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 60%, rgba(0,0,0,0.4)); }
+.demo-emoji-big { font-size: 56px; display: block; margin-bottom: 8px; }
+.demo-card-title { color: white; font-weight: 800; font-size: 17px; position: relative; z-index: 2; }
+.demo-actions { display: flex; justify-content: center; gap: 16px; margin-bottom: 20px; }
+.demo-btn { width: 60px; height: 60px; border-radius: 50%; border: 3px solid; display: flex; align-items: center; justify-content: center; font-size: 24px; cursor: pointer; transition: transform 0.2s; background: white; }
+.demo-btn:active { transform: scale(0.9); }
+.demo-btn.nope { border-color: #ffe0e6; color: var(--red); }
+.demo-btn.maybe { border-color: #fff3cd; color: #f59e0b; }
+.demo-btn.like { border-color: #d4f8e3; color: var(--green); }
+.demo-labels { display: flex; justify-content: center; gap: 28px; font-size: 12px; font-weight: 700; color: var(--light); margin-bottom: 24px; }
+.demo-labels span:first-child { color: var(--red); }
+.demo-labels span:last-child { color: var(--green); }
+
+/* ── DEMOGRAPHICS SCREEN ── */
+#demographics { padding-top: 80px; }
+.demo-form { background: white; border-radius: 20px; padding: 28px 24px; max-width: 380px; width: 100%; box-shadow: var(--card-shadow); }
+.form-title { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: var(--dark); margin-bottom: 6px; }
+.form-sub { font-size: 13px; color: var(--light); margin-bottom: 24px; }
+.field { margin-bottom: 18px; }
+.field label { display: block; font-size: 13px; font-weight: 700; color: var(--dark); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+.select-wrap { position: relative; }
+.select-wrap select {
+  width: 100%; padding: 14px 16px; border: 2px solid #eee; border-radius: 12px;
+  font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 600;
+  appearance: none; background: #fafafa; color: var(--dark); cursor: pointer;
+  outline: none; transition: border-color 0.2s;
+}
+.select-wrap select:focus { border-color: var(--red); }
+.select-wrap::after { content: '▾'; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--light); pointer-events: none; font-size: 16px; }
+.chip-group { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { padding: 10px 16px; border: 2px solid #eee; border-radius: 24px; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s; background: white; color: var(--mid); user-select: none; }
+.chip.selected { border-color: var(--red); background: #fff0f3; color: var(--red); }
+.chip-seg { padding: 10px 14px; border: 2px solid #eee; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s; background: white; color: var(--mid); user-select: none; flex: 1; text-align: center; }
+.chip-seg.selected { border-color: var(--teal); background: #e8f9ff; color: var(--teal); }
+
+/* ── PHASE HEADER ── */
+.phase-header { position: fixed; top: 56px; left: 0; right: 0; background: var(--bg); padding: 12px 20px 8px; z-index: 98; }
+.phase-pill { display: inline-flex; align-items: center; gap: 8px; background: white; border-radius: 20px; padding: 6px 14px; font-size: 12px; font-weight: 800; color: var(--red); box-shadow: 0 2px 8px rgba(0,0,0,0.08); letter-spacing: 0.5px; }
+.phase-desc { font-size: 12px; color: var(--light); margin-top: 4px; padding: 0 4px; }
+
+/* ── CARD AREA ── */
+#swipe-screen { padding-top: 140px; padding-bottom: 110px; justify-content: flex-start; align-items: center; }
+.card-area { width: 100%; max-width: 380px; position: relative; height: 420px; margin: 0 auto; }
+
+/* ── CARD ── */
+.swipe-card {
+  position: absolute; inset: 0;
+  border-radius: 22px; overflow: hidden;
+  box-shadow: var(--card-shadow);
+  background: white;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  will-change: transform;
+  transition: box-shadow 0.2s;
+}
+.swipe-card:active { cursor: grabbing; }
+.swipe-card.back1 { transform: scale(0.95) translateY(12px); pointer-events: none; z-index: 1; }
+.swipe-card.back2 { transform: scale(0.90) translateY(24px); pointer-events: none; z-index: 0; }
+.swipe-card.front { z-index: 5; }
+
+.card-visual { width: 100%; height: 220px; position: relative; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.card-emoji-wrap { font-size: 72px; z-index: 2; filter: drop-shadow(0 4px 16px rgba(0,0,0,0.2)); }
+.card-overlay { position: absolute; inset: 0; background: linear-gradient(transparent 50%, rgba(0,0,0,0.45)); z-index: 3; }
+.card-tag { position: absolute; top: 14px; left: 14px; background: white; color: var(--red); font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: 1px; z-index: 6; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+.card-perspective-tag { position: absolute; top: 14px; right: 14px; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: 1px; z-index: 6; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+.card-perspective-tag.gast { background: #e8f9ff; color: var(--teal); }
+.card-perspective-tag.medewerker { background: #fff3e0; color: #f59e0b; }
+
+.card-body { padding: 16px 18px; }
+.card-title { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 800; color: var(--dark); margin-bottom: 6px; line-height: 1.2; }
+.card-desc { font-size: 13px; color: var(--mid); line-height: 1.55; margin-bottom: 12px; }
+.card-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.card-chip { background: #f5f5f5; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; color: var(--mid); }
+
+/* ── STAMP ── */
+.stamp { position: absolute; border: 4px solid; border-radius: 8px; padding: 6px 14px; font-size: 28px; font-weight: 900; letter-spacing: 2px; opacity: 0; z-index: 10; transition: opacity 0.1s; pointer-events: none; }
+.stamp-like { top: 20px; left: 20px; color: var(--green); border-color: var(--green); transform: rotate(-15deg); }
+.stamp-nope { top: 20px; right: 20px; color: var(--red); border-color: var(--red); transform: rotate(15deg); }
+.stamp-maybe { top: 20px; left: 50%; transform: translateX(-50%) rotate(-5deg); color: #f59e0b; border-color: #f59e0b; }
+
+/* ── ACTION BUTTONS ── */
+.action-bar { position: fixed; bottom: 0; left: 0; right: 0; padding: 16px 20px 28px; background: linear-gradient(transparent, var(--bg) 30%); z-index: 50; }
+.action-buttons { display: flex; justify-content: center; align-items: center; gap: 14px; max-width: 380px; margin: 0 auto; }
+.action-btn { border-radius: 50%; border: 3px solid; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; background: white; flex-shrink: 0; -webkit-tap-highlight-color: transparent; }
+.action-btn:active { transform: scale(0.88); }
+.btn-nope { width: 60px; height: 60px; border-color: #ffe0e6; font-size: 26px; color: var(--red); }
+.btn-maybe { width: 52px; height: 52px; border-color: #fff3cd; font-size: 22px; color: #f59e0b; }
+.btn-like { width: 60px; height: 60px; border-color: #d4f8e3; font-size: 26px; color: var(--green); }
+.action-labels { display: flex; justify-content: center; gap: 14px; align-items: center; margin-top: 6px; max-width: 380px; margin: 8px auto 0; }
+.action-label { font-size: 11px; font-weight: 700; text-align: center; }
+.label-nope { color: var(--red); width: 60px; }
+.label-maybe { color: #f59e0b; width: 52px; }
+.label-like { color: var(--green); width: 60px; }
+
+/* ── SLIDER SCREEN ── */
+#slider-screen { padding-top: 100px; padding-bottom: 40px; justify-content: flex-start; }
+.slider-card { background: white; border-radius: 22px; padding: 28px 24px; max-width: 380px; width: 100%; box-shadow: var(--card-shadow); }
+.slider-recap { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 2px solid #f5f5f5; }
+.recap-emoji { font-size: 36px; }
+.recap-info { flex: 1; }
+.recap-tag { font-size: 10px; font-weight: 800; color: var(--red); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px; }
+.recap-title { font-size: 15px; font-weight: 800; color: var(--dark); line-height: 1.2; }
+.recap-swipe { font-size: 20px; }
+.slider-q { font-size: 15px; font-weight: 700; color: var(--dark); margin-bottom: 20px; line-height: 1.4; }
+.slider-wrap { margin-bottom: 12px; }
+.range-input { -webkit-appearance: none; width: 100%; height: 6px; border-radius: 6px; background: linear-gradient(to right, var(--red) 0%, var(--red) var(--pct, 50%), #e0e0e0 var(--pct, 50%)); outline: none; cursor: pointer; }
+.range-input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; border-radius: 50%; background: white; border: 3px solid var(--red); box-shadow: 0 2px 10px rgba(254,60,114,0.3); cursor: pointer; }
+.range-labels { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--light); margin-top: 8px; }
+.range-value { text-align: center; font-family: 'Syne', sans-serif; font-size: 36px; font-weight: 800; color: var(--red); margin: 16px 0 8px; }
+.range-desc { text-align: center; font-size: 13px; color: var(--mid); font-weight: 600; min-height: 20px; }
+
+/* ── OPEN QUESTION ── */
+#open-screen { padding-top: 100px; padding-bottom: 40px; justify-content: flex-start; }
+.open-card { background: white; border-radius: 22px; padding: 28px 24px; max-width: 380px; width: 100%; box-shadow: var(--card-shadow); }
+.open-title { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; color: var(--dark); margin-bottom: 8px; }
+.open-sub { font-size: 13px; color: var(--light); margin-bottom: 20px; line-height: 1.5; }
+.open-textarea { width: 100%; height: 120px; border: 2px solid #eee; border-radius: 12px; padding: 14px 16px; font-family: 'Nunito', sans-serif; font-size: 14px; resize: none; outline: none; transition: border-color 0.2s; color: var(--dark); }
+.open-textarea:focus { border-color: var(--red); }
+.char-count { font-size: 11px; color: var(--light); text-align: right; margin-top: 6px; }
+.skip-link { text-align: center; margin-top: 12px; font-size: 13px; color: var(--light); cursor: pointer; text-decoration: underline; }
+
+/* ── RESULT SCREEN ── */
+#result-screen { background: var(--dark); color: white; overflow-y: auto; padding: 80px 20px 40px; justify-content: flex-start; }
+.result-content { max-width: 380px; width: 100%; }
+.result-header { text-align: center; margin-bottom: 32px; }
+.result-emoji { font-size: 56px; margin-bottom: 12px; }
+.result-title { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+.result-sub { font-size: 14px; color: rgba(255,255,255,0.6); }
+
+.profile-badge { background: var(--grad); border-radius: 16px; padding: 20px; text-align: center; margin-bottom: 24px; }
+.profile-type { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+.profile-desc { font-size: 13px; color: rgba(255,255,255,0.85); }
+
+.score-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 24px; }
+.score-box { background: rgba(255,255,255,0.08); border-radius: 14px; padding: 16px 12px; text-align: center; }
+.score-number { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; }
+.score-green { color: var(--green); }
+.score-yellow { color: #f59e0b; }
+.score-red { color: var(--red); }
+.score-label { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 4px; font-weight: 700; letter-spacing: 0.5px; }
+
+.depth-scores { margin-bottom: 24px; }
+.depth-title { font-size: 13px; font-weight: 800; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+.depth-row { background: rgba(255,255,255,0.06); border-radius: 12px; padding: 12px 16px; margin-bottom: 8px; }
+.depth-name { font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+.depth-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.depth-bar-wrap { }
+.depth-bar-label { font-size: 10px; color: rgba(255,255,255,0.5); margin-bottom: 4px; font-weight: 700; }
+.depth-bar-track { height: 6px; background: rgba(255,255,255,0.1); border-radius: 6px; overflow: hidden; }
+.depth-bar-fill { height: 100%; border-radius: 6px; transition: width 1s ease; }
+.depth-bar-val { font-size: 12px; font-weight: 800; margin-top: 3px; }
+
+.saved-badge { background: rgba(46,204,113,0.15); border: 1px solid rgba(46,204,113,0.3); border-radius: 12px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.saved-icon { font-size: 24px; }
+.saved-text { font-size: 13px; color: rgba(255,255,255,0.8); }
+
+/* ── BUTTONS ── */
+.btn-primary { display: block; width: 100%; background: var(--grad); color: white; border: none; border-radius: 14px; padding: 18px; font-family: 'Nunito', sans-serif; font-size: 16px; font-weight: 800; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 6px 24px rgba(254,60,114,0.35); -webkit-tap-highlight-color: transparent; }
+.btn-primary:active { transform: scale(0.97); }
+.btn-secondary { display: block; width: 100%; background: rgba(255,255,255,0.08); color: white; border: 2px solid rgba(255,255,255,0.15); border-radius: 14px; padding: 16px; font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 12px; -webkit-tap-highlight-color: transparent; }
+.btn-confirm { display: block; width: 100%; background: var(--grad); color: white; border: none; border-radius: 14px; padding: 18px; font-family: 'Nunito', sans-serif; font-size: 16px; font-weight: 800; cursor: pointer; margin-top: 20px; box-shadow: 0 6px 24px rgba(254,60,114,0.3); -webkit-tap-highlight-color: transparent; }
+.btn-confirm:active { transform: scale(0.97); }
+.btn-light { display: block; width: 100%; background: white; color: var(--dark); border: 2px solid #eee; border-radius: 14px; padding: 16px; font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 12px; -webkit-tap-highlight-color: transparent; }
+
+/* ── ANIMATIONS ── */
+@keyframes swipeRight { to { transform: translateX(120%) rotate(20deg); opacity:0; } }
+@keyframes swipeLeft { to { transform: translateX(-120%) rotate(-20deg); opacity:0; } }
+.animating-right { animation: swipeRight 0.38s ease forwards; }
+.animating-left { animation: swipeLeft 0.38s ease forwards; }
+
+.fade-in { animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+/* ── TABLET / iPad ── */
+@media (min-width: 768px) {
+  .screen { padding: 24px 40px; }
+  .card-area { max-width: 420px; height: 460px; }
+  .swipe-card { border-radius: 24px; }
+  .card-visual { height: 250px; }
+  .card-emoji-wrap { font-size: 80px; }
+  .card-title { font-size: 19px; }
+  .card-desc { font-size: 14px; }
+  .action-btn.btn-nope, .action-btn.btn-like { width: 70px; height: 70px; font-size: 30px; }
+  .action-btn.btn-maybe { width: 58px; height: 58px; font-size: 24px; }
+  .slider-card, .open-card, .result-content, .demo-form, .demo-box { max-width: 440px; }
+  .welcome-title { font-size: 38px; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar"><div class="logo">food<span>AI</span> research</div></div>
+<div class="progress-wrap"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+<div class="progress-label" id="progressLabel"></div>
+<div class="phase-label" id="phaseLabel"></div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 0: WELCOME
+══════════════════════════════════════════════ -->
+<div class="screen active" id="welcome">
+  <div class="welcome-emoji">🤖</div>
+  <div class="welcome-title">Wat vind jij van<br><em>AI in de horeca?</em></div>
+  <div class="welcome-sub">Swipe door scenario's en help ons begrijpen hoe Gen Z denkt over kunstmatige intelligentie in restaurants en hotels.</div>
+  <div class="welcome-steps">
+    <div class="step-pill">
+      <div class="step-num">1</div>
+      <div class="step-text">Vul 2 korte vragen in over jezelf</div>
+    </div>
+    <div class="step-pill">
+      <div class="step-num">2</div>
+      <div class="step-text">Swipe door 8 snelle AI-scenario's</div>
+    </div>
+    <div class="step-pill">
+      <div class="step-num">3</div>
+      <div class="step-text">Geef dieper antwoord op 6 scenario's</div>
+    </div>
+  </div>
+  <div class="time-badge">⏱ Duurt ongeveer 5 minuten</div>
+  <button class="btn-primary" style="max-width:380px;width:100%" onclick="showScreen('demo')">Beginnen →</button>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 0b: DEMO / UITLEG
+══════════════════════════════════════════════ -->
+<div class="screen" id="demo" style="padding-top:80px;">
+  <div class="demo-box fade-in">
+    <div class="demo-title">Zo werkt het swipen</div>
+    <div class="demo-sub">Kies wat je voelt bij elk scenario</div>
+    <div class="demo-card-mini">
+      <span class="demo-emoji-big">🤖</span>
+      <div class="demo-card-title">Voorbeeld: AI neemt je bestelling op</div>
+    </div>
+    <div class="demo-actions">
+      <div class="demo-btn nope">✕</div>
+      <div class="demo-btn maybe">～</div>
+      <div class="demo-btn like">♥</div>
+    </div>
+    <div class="demo-labels">
+      <span>Nope</span>
+      <span style="color:#f59e0b;">Twijfel</span>
+      <span>Like</span>
+    </div>
+    <div style="font-size:13px;color:var(--mid);text-align:center;line-height:1.6;">
+      Je kunt ook <strong>slepen</strong> of de knoppen gebruiken.<br>Er is geen goed of fout antwoord.
+    </div>
+    <button class="btn-confirm" onclick="showScreen('demographics')">Begrepen, verder →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 1: DEMOGRAPHICS
+══════════════════════════════════════════════ -->
+<div class="screen" id="demographics" style="padding-top:80px;">
+  <div class="demo-form fade-in">
+    <div class="form-title">Even over jezelf</div>
+    <div class="form-sub">Volledig anoniem — alleen voor de analyse</div>
+
+    <div class="field">
+      <label>Leeftijd</label>
+      <div class="select-wrap">
+        <select id="age">
+          <option value="">Kies jouw leeftijd</option>
+          <option value="16">16 jaar</option>
+          <option value="17">17 jaar</option>
+          <option value="18">18 jaar</option>
+          <option value="19">19 jaar</option>
+          <option value="20">20 jaar</option>
+          <option value="21">21 jaar</option>
+          <option value="22">22 jaar</option>
+          <option value="23">23 jaar</option>
+          <option value="24">24 jaar</option>
+          <option value="25">25 jaar</option>
+          <option value="26+">26 jaar of ouder</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Geslacht</label>
+      <div class="chip-group" id="genderGroup">
+        <div class="chip" onclick="selectChip('genderGroup',this,'Man')">Man</div>
+        <div class="chip" onclick="selectChip('genderGroup',this,'Vrouw')">Vrouw</div>
+        <div class="chip" onclick="selectChip('genderGroup',this,'Non-binair')">Non-binair</div>
+        <div class="chip" onclick="selectChip('genderGroup',this,'Zeg ik liever niet')">Zeg ik liever niet</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Wie ben jij?</label>
+      <div class="chip-group" id="segGroup">
+        <div class="chip-seg" onclick="selectChip('segGroup',this,'Hotelschool student')">🎓 Hotelschool</div>
+        <div class="chip-seg" onclick="selectChip('segGroup',this,'Stage lopend')">👔 Op stage</div>
+        <div class="chip-seg" onclick="selectChip('segGroup',this,'Anders')">👤 Anders</div>
+      </div>
+    </div>
+
+    <button class="btn-confirm" onclick="startSurvey()">Start de swipes →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 2: SWIPE
+══════════════════════════════════════════════ -->
+<div class="screen" id="swipe-screen">
+  <div class="phase-header" id="phaseHeaderBox">
+    <div class="phase-pill" id="phasePill">🚀 Fase 1 — Breedte</div>
+    <div class="phase-desc" id="phaseDesc">Jouw eerste gevoel telt — swipe snel</div>
+  </div>
+  <div class="card-area" id="cardArea"></div>
+  <div class="action-bar">
+    <div class="action-buttons">
+      <div class="action-btn btn-nope" onclick="doSwipe('nope')">✕</div>
+      <div class="action-btn btn-maybe" onclick="doSwipe('maybe')">～</div>
+      <div class="action-btn btn-like" onclick="doSwipe('like')">♥</div>
+    </div>
+    <div class="action-labels">
+      <span class="action-label label-nope">Nope</span>
+      <span class="action-label label-maybe">Twijfel</span>
+      <span class="action-label label-like">Like</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 3: SLIDER
+══════════════════════════════════════════════ -->
+<div class="screen" id="slider-screen">
+  <div class="slider-card fade-in" id="sliderCard">
+    <div class="slider-recap">
+      <div class="recap-emoji" id="recapEmoji"></div>
+      <div class="recap-info">
+        <div class="recap-tag" id="recapTag"></div>
+        <div class="recap-title" id="recapTitle"></div>
+      </div>
+      <div class="recap-swipe" id="recapSwipe"></div>
+    </div>
+    <div class="slider-q" id="sliderQ">Hoe comfortabel voel jij je met deze toepassing?</div>
+    <div class="range-value" id="rangeValue">3</div>
+    <div class="range-desc" id="rangeDesc">Neutraal</div>
+    <div class="slider-wrap">
+      <input type="range" class="range-input" id="sliderInput" min="1" max="5" value="3" oninput="updateSlider(this.value)">
+      <div class="range-labels">
+        <span>Heel oncomfortabel</span>
+        <span>Heel comfortabel</span>
+      </div>
+    </div>
+    <button class="btn-confirm" onclick="confirmSlider()">Bevestigen →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 4: OPEN VRAAG
+══════════════════════════════════════════════ -->
+<div class="screen" id="open-screen">
+  <div class="open-card fade-in">
+    <div class="open-title">Laatste vraag 💬</div>
+    <div class="open-sub">Wanneer zou jij AI in de horeca accepteren — wat is voor jou de grens of de voorwaarde?</div>
+    <textarea class="open-textarea" id="openAnswer" maxlength="300" placeholder="Typ hier je antwoord..." oninput="updateCharCount()"></textarea>
+    <div class="char-count" id="charCount">0 / 300</div>
+    <button class="btn-confirm" onclick="finishSurvey()">Afronden →</button>
+    <div class="skip-link" onclick="finishSurvey()">Overslaan</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 5: RESULT
+══════════════════════════════════════════════ -->
+<div class="screen" id="result-screen">
+  <div class="result-content fade-in">
+    <div class="result-header">
+      <div class="result-emoji" id="resultEmoji">🤖</div>
+      <div class="result-title">Jouw AI Profiel</div>
+      <div class="result-sub">Zo denk jij over AI in de foodservice</div>
+    </div>
+    <div class="profile-badge" id="profileBadge">
+      <div class="profile-type" id="profileType">AI Enthousiast</div>
+      <div class="profile-desc" id="profileDesc"></div>
+    </div>
+    <div class="score-grid">
+      <div class="score-box">
+        <div class="score-number score-green" id="resLike">0</div>
+        <div class="score-label">LIKE</div>
+      </div>
+      <div class="score-box">
+        <div class="score-number score-yellow" id="resMaybe">0</div>
+        <div class="score-label">TWIJFEL</div>
+      </div>
+      <div class="score-box">
+        <div class="score-number score-red" id="resNope">0</div>
+        <div class="score-label">NOPE</div>
+      </div>
+    </div>
+    <div class="depth-scores">
+      <div class="depth-title">Diepte scores (1–5)</div>
+      <div id="depthRows"></div>
+    </div>
+    <div class="saved-badge">
+      <div class="saved-icon">✅</div>
+      <div class="saved-text">Jouw antwoorden zijn opgeslagen. Bedankt voor je deelname aan dit onderzoek!</div>
+    </div>
+    <button class="btn-primary" onclick="downloadCSV()">📥 Download mijn data (CSV)</button>
+    <button class="btn-secondary" onclick="resetAll()">Nieuwe deelnemer →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════ -->
+<script>
+
+// ── DATA ──────────────────────────────────────────
+const PHASE1_CARDS = [
+  { id:'b_agent', emoji:'💬', bg:'linear-gradient(160deg,#667eea,#764ba2)', tag:'AI-agent', title:'Chatbot regelt jouw reservering', desc:'Je belt of chat met een AI die 24/7 beschikbaar is en jouw reservering meteen regelt — zonder menselijke tussenpersoon.', chips:['Altijd bereikbaar','Geen mens','Snel'] },
+  { id:'b_personal', emoji:'🍔', bg:'linear-gradient(160deg,#f093fb,#f5576c)', tag:'Personalisatie', title:'AI onthoudt wat jij altijd bestelt', desc:'Zodra je binnenkomt stelt de app automatisch jouw favoriete combo voor, op basis van eerdere bestellingen.', chips:['Persoonlijk','Tijdbesparend','Jouw data'] },
+  { id:'b_robot', emoji:'🤖', bg:'linear-gradient(160deg,#43e97b,#38f9d7)', tag:'Robotisering', title:'Robot serveert jouw eten aan tafel', desc:'In plaats van een menselijke ober rijdt een vriendelijke servicerobot met jouw borden van de keuken naar jouw tafel.', chips:['Efficiënt','Geen menselijk contact','Nieuwsgierig?'] },
+  { id:'b_pos', emoji:'📸', bg:'linear-gradient(160deg,#fa709a,#fee140)', tag:'Betaling', title:'Je betaalt met gezichtsherkenning', desc:'Geen pas, geen telefoon — de camera herkent jouw gezicht en schrijft het bedrag automatisch af.', chips:['Supersnel','Geen pinpas','Gezichtsdata'] },
+  { id:'b_review', emoji:'📊', bg:'linear-gradient(160deg,#4facfe,#00f2fe)', tag:'Review analyse', title:'AI analyseert jouw reviews', desc:'Na jouw bezoek leest een AI jouw review en past het menu of de service automatisch aan op basis van jouw feedback.', chips:['Slim','Jouw mening telt','Anoniem?'] },
+  { id:'b_marketing', emoji:'🎯', bg:'linear-gradient(160deg,#ff9a9e,#fecfef)', tag:'Marketing', title:'AI stuurt je aanbieding op perfecte moment', desc:'De app analyseert jouw gedrag en stuurt precies op het moment dat jij honger hebt een aanbieding die past bij jou.', chips:['Relevant','Gevoel van manipulatie?','Handig'] },
+  { id:'b_waste', emoji:'🌱', bg:'linear-gradient(160deg,#d4fc79,#96e6a1)', tag:'Verspilling', title:'AI berekent CO₂ van jouw bestelling', desc:'Bij elke bestelling zie je hoeveel CO₂ jouw maaltijd uitstoot — berekend door AI op basis van de ingrediënten.', chips:['Bewust eten','Transparant','Meer data'] },
+  { id:'b_trend', emoji:'🔮', bg:'linear-gradient(160deg,#a18cd1,#fbc2eb)', tag:'Trendvoorspelling', title:'AI bepaalt welke gerechten er komen', desc:'Op basis van seizoen, weer en klantdata besluit een AI welke gerechten volgende maand op het menu staan.', chips:['Data-gedreven','Minder chef-invloed','Innovatief'] },
+];
+
+const PHASE2_CARDS = [
+  { id:'d_robot_gast', perspective:'gast', emoji:'🦾', bg:'linear-gradient(160deg,#43e97b,#38f9d7)', tag:'Robotisering', title:'Robotarm bereidt jouw eten', desc:'Achter de schermen bereidt een robotarm jouw maaltijd — elke keer identiek en op de juiste temperatuur.', chips:['Consistent','Hygiënisch','Geen menselijke touch'], sliderQ:'Hoe comfortabel voel jij je als gast hiermee?' },
+  { id:'d_robot_med', perspective:'medewerker', emoji:'🤖', bg:'linear-gradient(160deg,#43e97b,#38f9d7)', tag:'Robotisering', title:'Robot neemt frituurwerk van jou over', desc:'Als medewerker staat er een robotarm naast je die het gevaarlijke en repetitieve frituurwerk overneemt.', chips:['Veilig','Minder burns','Jij doet de rest'], sliderQ:'Hoe comfortabel voel jij je als medewerker hiermee?' },
+  { id:'d_personal_gast', perspective:'gast', emoji:'📱', bg:'linear-gradient(160deg,#f093fb,#f5576c)', tag:'Personalisatie & Marketing', title:'AI gebruikt jouw data voor gepersonaliseerde aanbiedingen', desc:'De app koppelt jouw eetgedrag aan jouw profiel en stuurt aanbiedingen die écht bij jou passen.', chips:['Relevant','Privacy?','Voelt als manipulatie?'], sliderQ:'Hoe comfortabel voel jij je als gast hiermee?' },
+  { id:'d_personal_med', perspective:'medewerker', emoji:'💡', bg:'linear-gradient(160deg,#f093fb,#f5576c)', tag:'Personalisatie & Marketing', title:'AI geeft jou verkooptips op maat', desc:'Een AI analyseert klantgedrag en fluistert jou in je oortje welke upsell het beste werkt voor deze specifieke gast.', chips:['Slimmer werken','Meer omzet','Big brother?'], sliderQ:'Hoe comfortabel voel jij je als medewerker hiermee?' },
+  { id:'d_privacy_gast', perspective:'gast', emoji:'🔒', bg:'linear-gradient(160deg,#667eea,#764ba2)', tag:'Wetgeving & Privacy', title:'Restaurant slaat jouw eetgedrag 5 jaar op', desc:'Alles wat jij bestelt wordt opgeslagen en geanalyseerd voor 5 jaar — ook gedeeld met derde partijen voor productinnovatie.', chips:['Helpt innovatie','Jouw data = geld','Anoniem?'], sliderQ:'Hoe comfortabel voel jij je als gast hiermee?' },
+  { id:'d_privacy_med', perspective:'medewerker', emoji:'👁️', bg:'linear-gradient(160deg,#667eea,#764ba2)', tag:'Wetgeving & Privacy', title:'AI monitort jouw werkgedrag continu', desc:'Een AI registreert jouw werksnelheid, pauzes en fouten — en rapporteert dit elke week aan jouw manager.', chips:['Objectief','Stressvol?','Privacy van medewerker'], sliderQ:'Hoe comfortabel voel jij je als medewerker hiermee?' },
+];
+
+// ── STATE ──────────────────────────────────────────
+let state = {
+  respondentId: Date.now(),
+  age: '', gender: '', segment: '',
+  phase: 1, // 1=breedte, 2=diepte
+  currentIdx: 0,
+  swipeResults: {},    // id -> {swipe, slider}
+  pendingSlider: null, // card waiting for slider
+  openAnswer: '',
+  allRespondents: JSON.parse(localStorage.getItem('foodai_data') || '[]'),
+};
+
+// ── HELPERS ──────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function selectChip(groupId, el, val) {
+  document.querySelectorAll('#'+groupId+' .chip, #'+groupId+' .chip-seg').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  if (groupId === 'genderGroup') state.gender = val;
+  if (groupId === 'segGroup') state.segment = val;
+}
+
+function updateProgress() {
+  const totalCards = PHASE1_CARDS.length + PHASE2_CARDS.length;
+  const done = state.phase === 1 ? state.currentIdx : PHASE1_CARDS.length + state.currentIdx;
+  const pct = Math.round((done / totalCards) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = done + ' / ' + totalCards;
+
+  if (state.phase === 1) {
+    document.getElementById('phaseLabel').textContent = 'Fase 1';
+    document.getElementById('phasePill').textContent = '🚀 Fase 1 — Eerste indruk';
+    document.getElementById('phaseDesc').textContent = 'Swipe op je eerste gevoel — snel!';
+  } else {
+    document.getElementById('phaseLabel').textContent = 'Fase 2';
+    document.getElementById('phasePill').textContent = '🔍 Fase 2 — Dieper duiken';
+    document.getElementById('phaseDesc').textContent = 'Gast- én medewerkerperspectief';
+  }
+}
+
+// ── DEMOGRAPHICS ──────────────────────────────────────────
+function startSurvey() {
+  state.age = document.getElementById('age').value;
+  if (!state.age) { alert('Kies je leeftijd'); return; }
+  if (!state.gender) { alert('Kies je geslacht'); return; }
+  if (!state.segment) { alert('Kies wie je bent'); return; }
+  state.phase = 1;
+  state.currentIdx = 0;
+  state.swipeResults = {};
+  state.respondentId = Date.now();
+  updateProgress();
+  renderCards();
+  showScreen('swipe-screen');
+}
+
+// ── CARD RENDERING ──────────────────────────────────────────
+function getCards() {
+  return state.phase === 1 ? PHASE1_CARDS : PHASE2_CARDS;
+}
+
+function renderCards() {
+  const area = document.getElementById('cardArea');
+  area.innerHTML = '';
+  const cards = getCards();
+
+  for (let i = Math.min(state.currentIdx + 2, cards.length - 1); i >= state.currentIdx; i--) {
+    if (i >= cards.length) continue;
+    const card = cards[i];
+    const el = document.createElement('div');
+    el.className = 'swipe-card ' + (i === state.currentIdx ? 'front' : i === state.currentIdx+1 ? 'back1' : 'back2');
+    el.id = 'card-' + i;
+
+    const perspTag = card.perspective
+      ? `<div class="card-perspective-tag ${card.perspective}">${card.perspective === 'gast' ? '👤 Gast' : '👔 Medewerker'}</div>`
+      : '';
+
+    el.innerHTML = `
+      <div class="card-visual" style="background:${card.bg}">
+        <div class="card-emoji-wrap">${card.emoji}</div>
+        <div class="card-overlay"></div>
+        <div class="card-tag">${card.tag}</div>
+        ${perspTag}
+        <div class="stamp stamp-like" id="stamp-like-${i}">LIKE</div>
+        <div class="stamp stamp-nope" id="stamp-nope-${i}">NOPE</div>
+        <div class="stamp stamp-maybe" id="stamp-maybe-${i}">TWIJFEL</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">${card.title}</div>
+        <div class="card-desc">${card.desc}</div>
+        <div class="card-chips">${card.chips.map(c=>`<div class="card-chip">${c}</div>`).join('')}</div>
+      </div>`;
+
+    if (i === state.currentIdx) {
+      addDragBehavior(el, i);
+    }
+    area.appendChild(el);
+  }
+  updateProgress();
+}
+
+// ── DRAG BEHAVIOR ──────────────────────────────────────────
+function addDragBehavior(el, idx) {
+  let startX=0, startY=0, currentX=0, isDragging=false;
+
+  const onStart = (e) => {
+    isDragging = true;
+    const pt = e.touches ? e.touches[0] : e;
+    startX = pt.clientX; startY = pt.clientY;
+    el.style.transition = 'none';
+  };
+  const onMove = (e) => {
+    if (!isDragging) return;
+    e.preventDefault();
+    const pt = e.touches ? e.touches[0] : e;
+    currentX = pt.clientX - startX;
+    const currentY = pt.clientY - startY;
+    const rot = currentX * 0.08;
+    el.style.transform = `translateX(${currentX}px) translateY(${currentY*0.3}px) rotate(${rot}deg)`;
+    const opacity = Math.min(Math.abs(currentX) / 80, 1);
+    document.getElementById(`stamp-like-${idx}`).style.opacity = currentX > 0 ? opacity : 0;
+    document.getElementById(`stamp-nope-${idx}`).style.opacity = currentX < 0 ? opacity : 0;
+    document.getElementById(`stamp-maybe-${idx}`).style.opacity = 0;
+  };
+  const onEnd = () => {
+    if (!isDragging) return;
+    isDragging = false;
+    if (Math.abs(currentX) > 90) {
+      doSwipe(currentX > 0 ? 'like' : 'nope');
+    } else {
+      el.style.transition = 'transform 0.4s ease';
+      el.style.transform = '';
+      document.getElementById(`stamp-like-${idx}`).style.opacity = 0;
+      document.getElementById(`stamp-nope-${idx}`).style.opacity = 0;
+    }
+  };
+
+  el.addEventListener('mousedown', onStart);
+  el.addEventListener('touchstart', onStart, {passive:false});
+  document.addEventListener('mousemove', onMove);
+  document.addEventListener('touchmove', onMove, {passive:false});
+  document.addEventListener('mouseup', onEnd);
+  document.addEventListener('touchend', onEnd);
+}
+
+// ── SWIPE ACTION ──────────────────────────────────────────
+function doSwipe(direction) {
+  const cards = getCards();
+  if (state.currentIdx >= cards.length) return;
+
+  const card = cards[state.currentIdx];
+  const el = document.getElementById('card-' + state.currentIdx);
+  if (!el) return;
+
+  // Show stamp
+  const stampMap = { like: 'stamp-like', nope: 'stamp-nope', maybe: 'stamp-maybe' };
+  document.getElementById(`${stampMap[direction]}-${state.currentIdx}`).style.opacity = 1;
+
+  // Store result
+  state.swipeResults[card.id] = { swipe: direction, slider: null };
+
+  // Animate
+  el.style.transition = 'transform 0.38s ease, opacity 0.38s ease';
+  el.classList.add(direction === 'like' ? 'animating-right' : 'animating-left');
+
+  setTimeout(() => {
+    state.currentIdx++;
+    renderCards();
+
+    // Check if needs slider (phase 2 only)
+    if (state.phase === 2) {
+      state.pendingSlider = card;
+      showSlider(card, direction);
+      return;
+    }
+
+    // Phase 1: check if done
+    if (state.currentIdx >= cards.length) {
+      // Move to phase 2
+      state.phase = 2;
+      state.currentIdx = 0;
+      renderCards();
+    }
+  }, 380);
+}
+
+// ── SLIDER ──────────────────────────────────────────
+function showSlider(card, swipe) {
+  const swipeEmoji = { like:'♥', nope:'✕', maybe:'～' };
+  document.getElementById('recapEmoji').textContent = card.emoji;
+  document.getElementById('recapTag').textContent = card.tag;
+  document.getElementById('recapTitle').textContent = card.title;
+  document.getElementById('recapSwipe').textContent = swipeEmoji[swipe] || '';
+  document.getElementById('sliderQ').textContent = card.sliderQ || 'Hoe comfortabel voel jij je met deze toepassing?';
+  document.getElementById('sliderInput').value = 3;
+  updateSlider(3);
+  showScreen('slider-screen');
+}
+
+function updateSlider(val) {
+  const descriptions = ['','Heel oncomfortabel','Oncomfortabel','Neutraal','Comfortabel','Heel comfortabel'];
+  document.getElementById('rangeValue').textContent = val;
+  document.getElementById('rangeDesc').textContent = descriptions[val] || '';
+  const pct = ((val - 1) / 4 * 100) + '%';
+  document.getElementById('sliderInput').style.setProperty('--pct', pct);
+  document.getElementById('sliderInput').style.background =
+    `linear-gradient(to right, var(--red) 0%, var(--red) ${pct}, #e0e0e0 ${pct})`;
+}
+
+function confirmSlider() {
+  const val = parseInt(document.getElementById('sliderInput').value);
+  if (state.pendingSlider) {
+    state.swipeResults[state.pendingSlider.id].slider = val;
+  }
+
+  // Check if phase 2 is done
+  if (state.currentIdx >= PHASE2_CARDS.length) {
+    showScreen('open-screen');
+    return;
+  }
+
+  // Continue phase 2
+  showScreen('swipe-screen');
+}
+
+// ── OPEN QUESTION ──────────────────────────────────────────
+function updateCharCount() {
+  const txt = document.getElementById('openAnswer').value;
+  document.getElementById('charCount').textContent = txt.length + ' / 300';
+}
+
+function finishSurvey() {
+  state.openAnswer = document.getElementById('openAnswer').value;
+  saveData();
+  showResults();
+  showScreen('result-screen');
+}
+
+// ── SAVE DATA ──────────────────────────────────────────
+function saveData() {
+  const record = {
+    id: state.respondentId,
+    timestamp: new Date().toISOString(),
+    age: state.age,
+    gender: state.gender,
+    segment: state.segment,
+  };
+
+  // Phase 1 swipes
+  PHASE1_CARDS.forEach(c => {
+    const r = state.swipeResults[c.id] || {};
+    record[c.id + '_swipe'] = r.swipe || '';
+  });
+
+  // Phase 2 swipes + sliders
+  PHASE2_CARDS.forEach(c => {
+    const r = state.swipeResults[c.id] || {};
+    record[c.id + '_swipe'] = r.swipe || '';
+    record[c.id + '_slider'] = r.slider !== null ? r.slider : '';
+  });
+
+  record['open_antwoord'] = state.openAnswer;
+
+  state.allRespondents.push(record);
+  localStorage.setItem('foodai_data', JSON.stringify(state.allRespondents));
+}
+
+// ── SHOW RESULTS ──────────────────────────────────────────
+function showResults() {
+  // Count phase 1
+  let likes=0, nopes=0, maybes=0;
+  PHASE1_CARDS.forEach(c => {
+    const r = state.swipeResults[c.id];
+    if (!r) return;
+    if (r.swipe==='like') likes++;
+    else if (r.swipe==='nope') nopes++;
+    else if (r.swipe==='maybe') maybes++;
+  });
+
+  document.getElementById('resLike').textContent = likes;
+  document.getElementById('resMaybe').textContent = maybes;
+  document.getElementById('resNope').textContent = nopes;
+
+  // Profile
+  const pct = likes / PHASE1_CARDS.length;
+  let emoji, type, desc;
+  if (pct >= 0.75) { emoji='🚀'; type='AI Enthousiast'; desc='Jij omarmt AI in de horeca volop en ziet de voordelen.'; }
+  else if (pct >= 0.5) { emoji='🤔'; type='Kritisch Optimist'; desc='Jij staat open voor AI, maar stelt wel de juiste vragen.'; }
+  else if (pct >= 0.25) { emoji='⚖️'; type='Voorzichtige Scepticus'; desc='Jij wil overtuigd worden voordat je AI accepteert.'; }
+  else { emoji='🛡️'; type='Privacy Bewaker'; desc='Jij plaatst grote vraagtekens bij AI in de horeca.'; }
+
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('profileType').textContent = type;
+  document.getElementById('profileDesc').textContent = desc;
+
+  // Depth rows
+  const depthRows = document.getElementById('depthRows');
+  depthRows.innerHTML = '';
+  const clusters = [
+    { name:'Robotisering', gastId:'d_robot_gast', medId:'d_robot_med' },
+    { name:'Personalisatie & Marketing', gastId:'d_personal_gast', medId:'d_personal_med' },
+    { name:'Wetgeving & Privacy', gastId:'d_privacy_gast', medId:'d_privacy_med' },
+  ];
+
+  clusters.forEach(cl => {
+    const gastR = state.swipeResults[cl.gastId];
+    const medR = state.swipeResults[cl.medId];
+    const gastVal = gastR && gastR.slider !== null ? gastR.slider : '–';
+    const medVal = medR && medR.slider !== null ? medR.slider : '–';
+    const gastPct = gastR && gastR.slider !== null ? ((gastR.slider-1)/4*100) : 0;
+    const medPct = medR && medR.slider !== null ? ((medR.slider-1)/4*100) : 0;
+
+    depthRows.innerHTML += `
+      <div class="depth-row">
+        <div class="depth-name">${cl.name}</div>
+        <div class="depth-bars">
+          <div class="depth-bar-wrap">
+            <div class="depth-bar-label">👤 GAST</div>
+            <div class="depth-bar-track"><div class="depth-bar-fill" style="width:${gastPct}%;background:var(--teal)"></div></div>
+            <div class="depth-bar-val" style="color:var(--teal)">${gastVal}/5</div>
+          </div>
+          <div class="depth-bar-wrap">
+            <div class="depth-bar-label">👔 MEDEWERKER</div>
+            <div class="depth-bar-track"><div class="depth-bar-fill" style="width:${medPct}%;background:#f59e0b"></div></div>
+            <div class="depth-bar-val" style="color:#f59e0b">${medVal}/5</div>
+          </div>
+        </div>
+      </div>`;
+  });
+}
+
+// ── CSV EXPORT ──────────────────────────────────────────
+function downloadCSV() {
+  const all = state.allRespondents;
+  if (!all.length) return;
+
+  const headers = Object.keys(all[0]);
+  const rows = [headers.join(',')];
+  all.forEach(r => {
+    rows.push(headers.map(h => {
+      const v = r[h] !== undefined ? String(r[h]) : '';
+      return v.includes(',') || v.includes('"') || v.includes('\n') ? `"${v.replace(/"/g,'""')}"` : v;
+    }).join(','));
+  });
+
+  const csv = rows.join('\n');
+  const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `foodai_onderzoek_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ── RESET ──────────────────────────────────────────
+function resetAll() {
+  state.respondentId = Date.now();
+  state.age = ''; state.gender = ''; state.segment = '';
+  state.phase = 1; state.currentIdx = 0;
+  state.swipeResults = {}; state.pendingSlider = null; state.openAnswer = '';
+
+  document.getElementById('age').value = '';
+  document.querySelectorAll('.chip, .chip-seg').forEach(c => c.classList.remove('selected'));
+  document.getElementById('openAnswer').value = '';
+  document.getElementById('charCount').textContent = '0 / 300';
+  document.getElementById('progressFill').style.width = '0%';
+  document.getElementById('progressLabel').textContent = '';
+  document.getElementById('phaseLabel').textContent = '';
+
+  showScreen('welcome');
+}
+
+</script>
+</body>
+</html>
